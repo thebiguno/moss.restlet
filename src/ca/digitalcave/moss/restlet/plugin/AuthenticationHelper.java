@@ -118,6 +118,18 @@ public abstract class AuthenticationHelper {
 	 * The return value of this method MUST return true if the registration is successful, or false otherwise.
 	 */
 	public abstract void insertUser(String email, String activationKey, Form form) throws Exception;
+
+	/**
+	 * Returns a JSON array of extra field descriptors to show on the registration form (step 1).
+	 * Each element is a JSON object with at minimum: "type" (text|select|checkbox|html), "name", "label".
+	 * For type "select", include "optionsUrl" pointing to a GET endpoint returning {data:[{text,value}]}.
+	 * For type "checkbox", include "checkboxLabel" for the inline label and optionally "help".
+	 * For type "html", include "html" with raw HTML content.
+	 * Return null or an empty array if there are no extra fields.
+	 */
+	public String getRegisterFields() {
+		return null;
+	}
 	
 	//******************* Expired Password Section *******************//
 	

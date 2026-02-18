@@ -41,10 +41,23 @@ public class UIFreemarkerResource extends ServerResource {
 	}
 	
 	public Representation get(Variant variant) throws ResourceException {
-		final String path = "extjs/" + (getReference().getRemainingPart().replaceAll("\\?.*$", "") + "." + getOriginalRef().getExtensions()).replaceAll("^/", "");
-		
-		
+		final String remaining = getReference().getRemainingPart().replaceAll("\\?.*$", "").replaceAll("^/", "");
+		final String pathWithExt = (remaining + "." + getOriginalRef().getExtensions());
+		final String path = "react/" + pathWithExt;
+
 		if (variant.getMediaType().equals(MediaType.APPLICATION_JAVASCRIPT)){
+			// LoginApp.js is plain JS (no FreeMarker directives) - serve as static resource
+			if (remaining.equals("app/LoginApp") || remaining.equals("app/LoginApp.js")){
+				final InputStream is = this.getClass().getResourceAsStream("react/app/LoginApp.js");
+				if (is == null) throw new ResourceException(Status.CLIENT_ERROR_NOT_FOUND);
+				return new OutputRepresentation(variant.getMediaType()) {
+					@Override
+					public void write(OutputStream os) throws IOException {
+						copyStream(is, os);
+					}
+				};
+			}
+
 			final AuthenticationHelper helper = CookieAuthenticator.getAuthenticationHelper(getRequest());
 			
 			final Map<String, Object> dataModel = helper.getConfig().getMap();

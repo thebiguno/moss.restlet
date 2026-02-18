@@ -17,6 +17,7 @@ import ca.digitalcave.moss.restlet.resource.LoginResource;
 import ca.digitalcave.moss.restlet.resource.LogoutResource;
 import ca.digitalcave.moss.restlet.resource.PasswordCheckResource;
 import ca.digitalcave.moss.restlet.resource.PasswordExpiredResource;
+import ca.digitalcave.moss.restlet.resource.RegisterFieldsResource;
 import ca.digitalcave.moss.restlet.resource.RegisterResource;
 import ca.digitalcave.moss.restlet.resource.ResetPasswordResource;
 import ca.digitalcave.moss.restlet.resource.TotpSetupResource;
@@ -41,6 +42,7 @@ public class AuthenticationRouter extends Router {
 		
 		if (helper.getConfig().showRegister){
 			this.attach("/register", RegisterResource.class);				//POST to register new user
+			this.attach("/registerFields", RegisterFieldsResource.class);	//GET to fetch extra registration form fields
 			this.attach("/activate", ResetPasswordResource.class);			//POST to activate account
 		}
 		
