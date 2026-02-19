@@ -1,6 +1,11 @@
 package ca.digitalcave.moss.restlet.resource;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.concurrent.Semaphore;
 
 import org.restlet.data.ChallengeResponse;
 import org.restlet.data.Form;
@@ -26,6 +31,9 @@ import dev.samstevens.totp.time.SystemTimeProvider;
  */
 public class TotpTokenResource extends ServerResource {
 
+	private static final int FAILURE_DELAY_MS = 1500;
+	private static final Map<String, Semaphore> totpAttempts = Collections.synchronizedMap(new WeakHashMap<String, Semaphore>());
+
 	@Override
 	protected void doInit() throws ResourceException {
 		getVariants().add(new Variant(MediaType.APPLICATION_JSON));
@@ -44,13 +52,13 @@ public class TotpTokenResource extends ServerResource {
 				throw new ResourceException(Status.CLIENT_ERROR_BAD_REQUEST, "Value for \"" + CookieAuthenticator.FIELD_TOTP_TOKEN +"\" is required.");
 			}
 
-			
 			final ChallengeResponse cr = getChallengeResponse();
 			final AuthUser user = helper.selectUser(cr.getIdentifier());
 
 			if (totpToken != null && user.getTwoFactorSecret() != null){
 				final CodeVerifier verifier = new DefaultCodeVerifier(new DefaultCodeGenerator(HashingAlgorithm.SHA1), new SystemTimeProvider());
 				if (verifier.isValidCode(user.getTwoFactorSecret(), totpToken)){
+					totpAttempts.remove(cr.getIdentifier());
 					CookieAuthenticator.setTwoFactorValidated(cr);
 					CookieAuthenticator.setEncryptedCookieFromChallengeResponse(getRequest(), getResponse(), helper);
 					if (CookieAuthenticator.isPasswordExpired(cr)){
@@ -66,7 +74,7 @@ public class TotpTokenResource extends ServerResource {
 					if (user.getTwoFactorBackupCodes().contains(totpToken)){
 						//We disable the backup code that was used
 						helper.updateTotpBackupCodeMarkUsed(cr.getIdentifier(), totpToken, cr);
-						
+						totpAttempts.remove(cr.getIdentifier());
 						CookieAuthenticator.setTwoFactorValidated(cr);
 						CookieAuthenticator.setEncryptedCookieFromChallengeResponse(getRequest(), getResponse(), helper);
 						if (user.getTwoFactorBackupCodes().size() <= 1){	//Since we just used one of them to get here, we need to check if size is 1 (technically should never be less, but doesn\"t hurt).
@@ -75,6 +83,21 @@ public class TotpTokenResource extends ServerResource {
 						return new StringRepresentation("{\"success\": true}", MediaType.APPLICATION_JSON);
 					}
 				}
+			}
+
+			// Failed — serialize and delay subsequent attempts for this user
+			final String identifier = cr.getIdentifier();
+			if (totpAttempts.get(identifier) == null) {
+				totpAttempts.put(identifier, new Semaphore(1));
+			}
+			final Semaphore semaphore = totpAttempts.get(identifier);
+			try {
+				semaphore.acquire();
+				Thread.sleep(FAILURE_DELAY_MS);
+				semaphore.release();
+			}
+			catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
 			}
 		}
 		catch (IOException e){
