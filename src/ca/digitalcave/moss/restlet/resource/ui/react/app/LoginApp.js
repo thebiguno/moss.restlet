@@ -8,7 +8,10 @@
     var body = Object.keys(data).map(function(k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k]); }).join('&');
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
       .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }).catch(function() { return { ok: r.ok, data: null }; }); })
-      .then(function(res) { if (res.ok) ok(res.data); else fail(res.data); })
+      .then(function(res) {
+        var appOk = !(res.data && res.data.success === false);
+        if (res.ok && appOk) ok(res.data); else fail(res.data);
+      })
       .catch(function() { fail(null); });
   }
 
@@ -65,7 +68,12 @@
 
   function LoginTab() {
     var S = { A: 'a', PE: 'pe', TT: 'tt', TS: 'ts', TB: 'tb' };
-    var s1 = React.useState(cfg.activeItem === 'totpToken' ? S.TT : cfg.activeItem === 'totpSetup' ? S.TS : S.A); var step = s1[0]; var setStep = s1[1];
+    var s1 = React.useState(
+      cfg.activeItem === 'totpToken' ? S.TT :
+      cfg.activeItem === 'totpSetup' ? S.TS :
+      cfg.activeItem === 'totpBackupCodes' ? S.TB :
+      S.A
+    ); var step = s1[0]; var setStep = s1[1];
     var s2 = React.useState(''); var id = s2[0]; var setId = s2[1];
     var s3 = React.useState(''); var pw = s3[0]; var setPw = s3[1];
     var s4 = React.useState(false); var rem = s4[0]; var setRem = s4[1];
@@ -81,7 +89,10 @@
     var s14 = React.useState(''); var codes = s14[0]; var setCodes = s14[1];
     var s15 = React.useState(''); var setupTotp = s15[0]; var setSetupTotp = s15[1];
 
-    React.useEffect(function() { if (cfg.activeItem === 'totpSetup') loadTotpSetup(); }, []);
+    React.useEffect(function() {
+      if (cfg.activeItem === 'totpSetup') loadTotpSetup();
+      if (cfg.activeItem === 'totpBackupCodes') loadBackupCodes();
+    }, []);
 
     function doAuth(e) {
       if (e && e.key && e.key !== 'Enter') return;
@@ -91,6 +102,7 @@
           if (d && d.next === 'passwordExpired') { setExpKey(d.key || ''); setStep(S.PE); setMsg(i18n.FORCED_PASSWORD_CHANGE_MESSAGE); }
           else if (d && d.next === 'totpToken') { setStep(S.TT); setMsg(i18n.TWO_FACTOR_MESSAGE); }
           else if (d && d.next === 'totpSetup') { setStep(S.TS); loadTotpSetup(); }
+          else if (d && d.next === 'totpBackupCodes') { setStep(S.TB); loadBackupCodes(); }
           else { setMsg(i18n.INVALID_CREDENTIALS_MESSAGE); }
         }
       );
