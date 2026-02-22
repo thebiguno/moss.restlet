@@ -96,7 +96,7 @@
 
     function doAuth(e) {
       if (e && e.key && e.key !== 'Enter') return;
-      postForm('authentication/login', { identifier: id, password: pw, remember: rem ? 'true' : '', disableIpLock: dip ? 'true' : '' },
+      postForm('authentication/login', { identifier: id, password: pw, remember: rem ? 'on' : '', disableIpLock: dip ? 'on' : '' },
         function() { window.location.reload(); },
         function(d) {
           if (d && d.next === 'passwordExpired') { setExpKey(d.key || ''); setStep(S.PE); setMsg(i18n.FORCED_PASSWORD_CHANGE_MESSAGE); }
