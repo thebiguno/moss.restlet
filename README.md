@@ -5,10 +5,10 @@ warnings and packages classes, sources, and resources in `build/dist`.
 The build is local to this project; it no longer includes the shared legacy
 `ca.digitalcave.build` script with its Java 11 compiler setting.
 
-Keep this checkout beside `ca.digitalcave.buddilive`. Eclipse retains the project
-reference so breakpoints and source edits work across both projects. Select
-JDK 21+ for each project, refresh both, and clean/rebuild both after upgrading.
-Buddi Live's Ant build also compiles and packages this source checkout.
+Keep this checkout beside `ca.digitalcave.buddilive`. `ant jar` produces the
+JAR in `build/dist` (`moss-restlet-*.jar`), which is copied into Buddi Live's
+`WebContent/WEB-INF/lib/` so the app compiles, runs, and packages against it.
+Select JDK 21+ for each project and clean/rebuild both after upgrading.
 
 Public dependencies are pinned in `tools/dependencies.xml`. `ant update-dependencies`
 refreshes the checked-in JARs with Maven 3.9+. Update `.classpath` when filenames
