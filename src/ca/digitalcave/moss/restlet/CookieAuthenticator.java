@@ -195,7 +195,7 @@ public class CookieAuthenticator extends ChallengeAuthenticator {
 			final boolean disableIpLock = Boolean.parseBoolean(p.getFirstValue(FIELD_DISABLE_IP_LOCK, "false"));
 			final String clientAddress = p.getFirstValue(FIELD_CLIENT_ADDRESS, "");
 			//Validate the IP lock, if applicable
-			if (!disableIpLock && StringUtils.isNotBlank(clientAddress) && !StringUtils.equals(clientAddress, getClientAddress(request))){
+			if (!disableIpLock && StringUtils.isNotBlank(clientAddress) && !clientAddress.equals(getClientAddress(request))){
 				return null;
 			}
 

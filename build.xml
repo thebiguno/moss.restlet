@@ -1,19 +1,43 @@
-<?xml version="1.0"?>
-<!DOCTYPE project [
-<!ENTITY baseBuild SYSTEM "../ca.digitalcave.build/build.xml.inc">
-]>
+<?xml version="1.0" encoding="UTF-8"?>
 <project name="Moss Restlet" default="jar" basedir=".">
-
-	<!-- Set up all the project specific properties -->
-	<property name="PROJECT_NAME" value="Moss Restlet Functions"/>
 	<property name="PROJECT_SHORT_NAME" value="moss-restlet"/>
-	<property name="PROJECT_DESCRIPTION" value="Restlet support"/>
-	<property name="PROJECT_COPYRIGHT" value="Copyright Wyatt Olson and Warren Janssens"/>
+	<exec executable="git" outputproperty="git.version" failonerror="true">
+		<arg value="describe"/><arg value="--always"/><arg value="--tags"/><arg value="--long"/><arg value="--dirty"/>
+	</exec>
+	<tstamp><format property="timestamp" pattern="yyyyMMddHHmm"/></tstamp>
+	<path id="classpath"><fileset dir="lib" includes="*.jar"/></path>
 
-	<path id="classpath">
-		<fileset dir="lib" includes="**/*.jar"/>
-	</path>
-	
-	&baseBuild;
-
+	<target name="update-dependencies" description="Refresh public Java libraries using Maven">
+		<exec executable="sh" failonerror="true"><arg value="tools/update-dependencies.sh"/></exec>
+	</target>
+	<target name="clean" description="Remove generated build files">
+		<delete dir="build"/>
+	</target>
+	<target name="compile" depends="clean" description="Compile with debug symbols and deprecation diagnostics">
+		<mkdir dir="build/classes"/>
+		<javac srcdir="src" destdir="build/classes" release="21" encoding="UTF-8"
+			includeantruntime="false" deprecation="true" debug="true" debuglevel="lines,vars,source" classpathref="classpath"/>
+	</target>
+	<target name="jar" depends="compile" description="Build the source library and bundled resources">
+		<mkdir dir="build/dist"/>
+		<mkdir dir="build/temp/META-INF"/>
+		<copy file="META-INF/MANIFEST.MF" tofile="build/temp/META-INF/MANIFEST.MF">
+			<filterset><filter token="QUALIFIER" value="${timestamp}"/></filterset>
+		</copy>
+		<jar destfile="build/dist/${PROJECT_SHORT_NAME}-${git.version}.jar" manifest="build/temp/META-INF/MANIFEST.MF">
+			<fileset dir="build/classes"/>
+			<fileset dir="src"/>
+		</jar>
+	</target>
+	<target name="javadocs" description="Generate API documentation">
+		<mkdir dir="build/javadocs"/>
+		<javadoc sourcepath="src" packagenames="ca.digitalcave.moss.restlet.*,org.solinger.cracklib"
+			destdir="build/javadocs" classpathref="classpath" encoding="UTF-8"/>
+	</target>
+	<target name="release" depends="jar,javadocs" description="Package the library and API documentation">
+		<zip destfile="build/dist/${PROJECT_SHORT_NAME}-${git.version}.zip">
+			<zipfileset dir="build/dist" includes="*.jar" prefix="lib"/>
+			<zipfileset dir="build/javadocs" prefix="javadocs"/>
+		</zip>
+	</target>
 </project>

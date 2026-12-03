@@ -3,7 +3,6 @@ package ca.digitalcave.moss.restlet.util;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang3.StringUtils;
 
 public class EscapeUtil {
 
@@ -52,6 +51,6 @@ public class EscapeUtil {
 		if (str == null) {
 			return null;
 		}
-		return StringUtils.replace(str, "'", "''");
+		return str.replace("'", "''");
 	}
 }

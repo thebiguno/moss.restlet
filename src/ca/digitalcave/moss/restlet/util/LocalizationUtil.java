@@ -259,9 +259,10 @@ public class LocalizationUtil {
 	
 	public static Locale toLocale(Language language) {
 		if (language.getSubTags().size() == 0) {
-			return new Locale(language.getPrimaryTag());
-		} else {
-			return new Locale(language.getPrimaryTag(), language.getSubTags().get(0));
+			return Locale.forLanguageTag(language.getPrimaryTag());
+		}
+		else {
+			return Locale.forLanguageTag(language.getPrimaryTag() + "-" + language.getSubTags().get(0));
 		}
 	}
 	
