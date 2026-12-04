@@ -12,8 +12,6 @@ import ca.digitalcave.moss.restlet.plugin.AuthenticationHelper;
 
 public abstract class CookieVerifier implements Verifier {
 
-	public final static String COOKIE_NAME = "ebie";
-
 	private AuthenticationHelper helper;
 
 	public CookieVerifier(AuthenticationHelper helper) {
